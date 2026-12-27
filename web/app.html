@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Records Dashboard</title>
+  <link rel="stylesheet" href="app.css" />
+</head>
+<body>
+  <!-- Header -->
+  <header class="navbar">
+    <div class="container nav-content">
+      <div class="brand">
+        <span class="brand-icon">🎓</span>
+        <div>
+          <h1>Student Records Manager</h1>
+          <p class="subtitle">FastAPI + PostgreSQL Control Panel</p>
+        </div>
+      </div>
+      <div class="api-config">
+        <label for="api-url">API Base URL:</label>
+        <input type="text" id="api-url" value="http://127.0.0.1:8000" />
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Action Tabs -->
+    <section class="card workspace">
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="add">➕ Add Student</button>
+        <button class="tab-btn" data-tab="get">🔍 Get Student</button>
+        <button class="tab-btn" data-tab="edit">✏️ Edit Student</button>
+        <button class="tab-btn" data-tab="delete">🗑️ Delete Student</button>
+      </div>
+
+      <!-- TAB 1: ADD STUDENT -->
+      <div class="tab-panel active" id="tab-add">
+        <h2>Add New Student</h2>
+        <form id="form-add" class="form-grid">
+          <div class="form-group">
+            <label for="add-id">Student ID *</label>
+            <input type="text" id="add-id" placeholder="e.g. S001" required />
+          </div>
+          <div class="form-group">
+            <label for="add-name">Full Name *</label>
+            <input type="text" id="add-name" placeholder="e.g. Aarav Sharma" minlength="2" maxlength="50" required />
+          </div>
+          <div class="form-group">
+            <label for="add-age">Age (1–99) *</label>
+            <input type="number" id="add-age" min="1" max="99" placeholder="e.g. 19" required />
+          </div>
+          <div class="form-group">
+            <label for="add-course">Course *</label>
+            <input type="text" id="add-course" placeholder="e.g. Python" maxlength="50" required />
+          </div>
+          <div class="form-group">
+            <label for="add-marks">Marks (1–99) *</label>
+            <input type="number" id="add-marks" min="1" max="99" placeholder="e.g. 88" required />
+          </div>
+          <div class="form-group">
+            <label for="add-email">Email *</label>
+            <input type="email" id="add-email" placeholder="e.g. aarav@example.com" maxlength="50" required />
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Create Student</button>
+            <button type="reset" class="btn btn-secondary">Clear</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- TAB 2: GET STUDENT -->
+      <div class="tab-panel" id="tab-get">
+        <h2>Find Student by ID</h2>
+        <form id="form-get" class="inline-form">
+          <input type="text" id="get-id" placeholder="Enter Student ID (e.g. S001)" required />
+          <button type="submit" class="btn btn-primary">Fetch Record</button>
+        </form>
+        <div id="get-result" class="result-box hidden"></div>
+      </div>
+
+      <!-- TAB 3: EDIT STUDENT -->
+      <div class="tab-panel" id="tab-edit">
+        <h2>Update Student Record</h2>
+        <p class="hint">Enter the Student ID and fill in only the fields you want to update. (Click "Load Existing" to pre-fill.)</p>
+        <form id="form-edit" class="form-grid">
+          <div class="form-group full-width id-loader">
+            <label for="edit-id">Student ID *</label>
+            <div class="input-with-btn">
+              <input type="text" id="edit-id" placeholder="e.g. S001" required />
+              <button type="button" id="btn-load-edit" class="btn btn-secondary">Load Existing</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="edit-name">Full Name</label>
+            <input type="text" id="edit-name" placeholder="Leave blank to keep unchanged" minlength="2" maxlength="50" />
+          </div>
+          <div class="form-group">
+            <label for="edit-age">Age (1–99)</label>
+            <input type="number" id="edit-age" min="1" max="99" placeholder="Leave blank to keep unchanged" />
+          </div>
+          <div class="form-group">
+            <label for="edit-course">Course</label>
+            <input type="text" id="edit-course" placeholder="Leave blank to keep unchanged" maxlength="50" />
+          </div>
+          <div class="form-group">
+            <label for="edit-marks">Marks (1–99)</label>
+            <input type="number" id="edit-marks" min="1" max="99" placeholder="Leave blank to keep unchanged" />
+          </div>
+          <div class="form-group full-width">
+            <label for="edit-email">Email</label>
+            <input type="email" id="edit-email" placeholder="Leave blank to keep unchanged" maxlength="50" />
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+            <button type="reset" class="btn btn-secondary">Clear</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- TAB 4: DELETE STUDENT -->
+      <div class="tab-panel" id="tab-delete">
+        <h2>Delete Student Record</h2>
+        <p class="hint">This action permanently removes the student from the database.</p>
+        <form id="form-delete" class="inline-form">
+          <input type="text" id="delete-id" placeholder="Enter Student ID (e.g. S001)" required />
+          <button type="submit" class="btn btn-danger">Delete Student</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Bottom Section: Top 3 Records -->
+    <section class="card top-section">
+      <div class="section-header">
+        <div>
+          <h2>🏆 Top 3 Records</h2>
+          <p class="hint">Highest scoring students ranked by marks</p>
+        </div>
+        <button id="btn-refresh-top" class="btn btn-secondary">↻ Refresh</button>
+      </div>
+      <div id="top-records-grid" class="top-grid">
+        <p class="empty-state">Loading top 3 students...</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Pop-up Modal / Toast Container -->
+  <div id="popup-container" class="popup-container" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
